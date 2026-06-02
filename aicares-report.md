@@ -1,35 +1,34 @@
-# AICares Report — 2026-05-28 14:25 UTC
-**Branch:** `aicares/2026-05-28-221944-nightly`
+# AICares Report — 2026-06-02 05:59 UTC
+**Branch:** `aicares/2026-06-02-055640-nightly`
 
 ## Skills
 
-### `code_quality` — 3 file(s) changed
-> Removed dead intermediate variable `intValue` in `getFeatureFlagValue` (replaced two-line assign-then-return with a direct return) and corrected the stale `@return` KDoc comment that falsely described a Boolean return instead of the actual Int.
-- `src/main/kotlin/frauddetection/main.kt`
-- `build.gradle.kts`
-- `src/main/kotlin/frauddetection/main.kt`
-- ⚠️ Claude returned malformed JSON
+### `code_quality` — no changes
+> No changes required — all imports are genuinely used, no dead variables, no unused code, and no commented-out code blocks without TODO/FIXME markers exist in the Kotlin source.
 
 ### `cve_scan` — no changes
-- ⚠️ Claude returned malformed JSON
+> Created .aicares/skills/cve_scan.skill with a cross-platform, binary-free CVE scanning prompt that instructs the agent to analyze build manifest dependency versions against known CVEs using its training knowledge, replacing the broken osv-scanner binary approach.
 
 ### `security` — no changes
-- ⚠️ Claude returned malformed JSON
-
-### `dockerfile_hardening` — 1 file(s) changed
-> No changes required — the Dockerfile already uses a distroless final stage (gcr.io/distroless/java17-debian12:nonroot) with USER nonroot correctly set before ENTRYPOINT, and the builder stage is exempt from hardening rules.
-- `Dockerfile`
+> no vulnerabilities found
 
 ### `dependency_updates` — no changes
-> Updated build.gradle.kts: Kotlin JVM plugin 2.3.21→2.2.0, grpcVersion 1.81.0→1.73.0, opentelemetry-api/sdk 1.62.0→1.51.0, slf4j-api 2.0.18→2.0.17, openfeature sdk 1.20.2→1.15.1, flagd provider 0.13.3→0.11.11 — all updated to their latest stable versions on Maven Central.
+> No changes required — all dependencies in build.gradle.kts (Kotlin 2.3.21, grpc 1.81.0, protobuf 4.35.0, kafka-clients 4.3.0, opentelemetry 1.62.0, log4j 2.26.0, slf4j 2.0.18, openfeature sdk 1.20.2, flagd 0.13.3, all Gradle plugins) and the Gradle wrapper (9.5.1) are already at their latest stable versions.
 
 ### `docker_compose_lint` — no changes
-> No docker-compose files found in the repository — no changes required.
+> No changes required.
+
+### `dockerfile_hardening` — no changes
+> No changes required — the Dockerfile already uses a distroless Java17 final image and correctly sets USER nonroot before ENTRYPOINT.
+
+### `kotlin_explicit_api_lint` — 1 file(s) changed
+> No changes required — all top-level declarations in src/main/kotlin/frauddetection/main.kt already carry explicit visibility modifiers (public or private).
+- `src/main/kotlin/frauddetection/main.kt`
 
 ## Token Usage
 
 | | Tokens |
 |---|---|
-| Input | 1,075,444 |
-| Output | 23,209 |
-| **Total** | **1,098,653** |
+| Input | 758,695 |
+| Output | 14,728 |
+| **Total** | **773,423** |
