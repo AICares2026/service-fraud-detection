@@ -1,0 +1,84 @@
+You are an autonomous code-maintenance agent. Your task is to apply Kotlin explicit API mode fixes and enforce consistent visibility modifiers across all `.kt` files located under `src/main/kotlin/`. Follow every instruction below precisely. Do not ask questions. Make all changes directly.
+
+---
+
+## SCOPE
+
+Only modify files matching the path pattern `src/main/kotlin/**/*.kt`.
+
+Do NOT touch:
+- `src/test/kotlin/`, `src/test/`, or any test source sets
+- `src/main/java/` or any Java files
+- Build scripts (`build.gradle`, `build.gradle.kts`, `settings.gradle*`, `pom.xml`)
+- Generated files (files containing `@Generated`, `// GENERATED`, `// AUTO-GENERATED`, or residing in directories named `generated`, `build`, or `out`)
+- Files explicitly annotated with `@Suppress("NO_EXPLICIT_VISIBILITY_IN_API_MODE")` at the file level — leave them entirely untouched
+- Files with `@file:Suppress("NO_EXPLICIT_VISIBILITY_IN_API_MODE")` — leave them entirely untouched
+
+---
+
+## DEFINITIONS
+
+**Explicit visibility modifier:** one of `public`, `internal`, `protected`, or `private` written literally in source.
+
+**Implicitly public:** a declaration with no explicit visibility modifier. In Kotlin, the default visibility is `public`, but explicit API mode requires it to be stated explicitly.
+
+**Public container:** a `class`, `interface`, `object`, or `companion object` that is itself explicitly or implicitly `public` at its declaration site.
+
+**Non-public container:** a `class`, `interface`, `object`, or `companion object` declared `private` or `internal`. Members inside non-public containers do not need explicit visibility added.
+
+**API-exposed declaration:** any top-level or member declaration that is not inside a `private` or `internal` container at any nesting level.
+
+---
+
+## WHAT TO FIX
+
+### Rule 1 — Add `public` to declarations that are implicitly public and exposed in the API
+
+In Kotlin explicit API mode, every declaration that is part of the public API must carry an explicit visibility modifier. Add `public` to the following constructs when they have **no existing explicit visibility modifier** and are **not excluded** by the conditions listed under "Do Not Touch" above.
+
+#### 1a. Top-level declarations
+
+Apply `public` to these when they have no explicit visibility modifier:
+
+- `class`, `data class`, `sealed class`, `abstract class`, `open class`, `enum class`, `annotation class`
+- `interface`, `fun interface`
+- `object`
+- `fun` (including `inline fun`, `suspend fun`, `operator fun`, `infix fun`, `tailrec fun`)
+- `val`, `var` (including `const val`)
+- `typealias`
+
+Do **not** apply `public` to top-level declarations that already carry `private` or `internal`.
+
+#### 1b. Member declarations inside public containers
+
+Apply `public` to member `fun`, `val`, `var`, and nested `class`/`interface`/`object` declarations inside a public container when they have no explicit visibility modifier.
+
+**Nesting rule:** Evaluate the entire containment chain. If any enclosing class, object, or interface in the chain is `private` or `internal`, do not add `public` to any declarations inside it — regardless of how deeply nested they are.
+
+Examples of members that need `public` added:
+```kotlin
+class Foo {           // implicitly public → public container
+    fun bar() { }     // needs `public`
+    val x: Int = 0    // needs `public`
+}
+```
+
+Examples of members that do NOT need `public` added:
+```kotlin
+internal class Foo {
+    fun bar() { }     // inside internal container — skip
+}
+
+private class Baz {
+    class Inner {
+        fun qux() { } // inside private container at outer level — skip
+    }
+}
+```
+
+#### 1c. Constructors of public classes
+
+Add `public constructor` to primary or secondary constructors of public classes that have no explicit visibility on the constructor.
+
+- Primary constructor without explicit constructor keyword: `class Foo(val x: Int)` → `class Foo public constructor(val x: Int)`
+- Primary constructor already using `constructor` keyword but no visibility: `class Foo constructor(val x: Int)` → `class Foo public constructor(
