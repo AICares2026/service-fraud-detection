@@ -1,35 +1,54 @@
-# AICares Report — 2026-05-28 14:25 UTC
-**Branch:** `aicares/2026-05-28-221944-nightly`
+# AICares Report — 2026-06-03 02:43 UTC
+**Branch:** `aicares/2026-06-03-023521-nightly`
 
 ## Skills
 
-### `code_quality` — 3 file(s) changed
-> Removed dead intermediate variable `intValue` in `getFeatureFlagValue` (replaced two-line assign-then-return with a direct return) and corrected the stale `@return` KDoc comment that falsely described a Boolean return instead of the actual Int.
-- `src/main/kotlin/frauddetection/main.kt`
-- `build.gradle.kts`
-- `src/main/kotlin/frauddetection/main.kt`
-- ⚠️ Claude returned malformed JSON
+### `code_quality` — no changes
+> No changes required.
 
 ### `cve_scan` — no changes
+> No changes required — the cve_scan skill is functioning correctly; 'No matching files found' is expected behavior since no osv-scanner-recognized dependency lockfiles exist in this Gradle project.
+
+### `dependency_freshness` — no changes
+> No changes required — all pinned dependencies in build.gradle.kts are at or ahead of their latest stable versions on Maven Central.
+
+### `deployment_context` — no changes
+> No commits found in the last 3 hours — the pod_health degradation for fraud-detection is not attributable to a recent code deployment.
+
+### `h1_code_regression` — no changes
 - ⚠️ Claude returned malformed JSON
+
+### `h2_infra_health` — no changes
+> H2 confidence: LOW — the fraud-detection pod is crash-looping (3 restarts, Exit Code 1) due to DNS resolution failures for 'kafka:9092' and 'flagd:8013', not memory exhaustion or OOMKill; infrastructure resources are not the root cause.
+
+### `h3_third_party` — no changes
+> H3 confidence: LOW — the fraud-detection service has no classic third-party SaaS dependencies at runtime; its only external touch-points are an internally-hosted Kafka broker and a flagd feature-flag sidecar, making a third-party outage an unlikely driver of the pod_health degradation.
+
+### `infra_remediation` — no changes
+> No infra action taken: pod_health=0 is caused by DNS resolution failure — KAFKA_ADDR=kafka:9092 and FLAGD_HOST=flagd reference non-existent service names (correct names are service-kafka and service-flagd); neither rollout undo (rev 4 has identical broken env vars), rollout restart, nor scale-up will resolve a Helm chart env-var misconfiguration — a Helm values update is required outside the permitted operations whitelist.
 
 ### `security` — no changes
+> no vulnerabilities found
+
+### `dependency_updates` — 1 file(s) changed
+> Updated com.github.johnrengelman.shadow plugin from 8.1.1 to 9.4.2 and dev.openfeature.contrib.providers:flagd from 0.13.3 to 0.14.0 in build.gradle.kts; all other dependencies confirmed at current stable versions.
+- `build.gradle.kts`
 - ⚠️ Claude returned malformed JSON
-
-### `dockerfile_hardening` — 1 file(s) changed
-> No changes required — the Dockerfile already uses a distroless final stage (gcr.io/distroless/java17-debian12:nonroot) with USER nonroot correctly set before ENTRYPOINT, and the builder stage is exempt from hardening rules.
-- `Dockerfile`
-
-### `dependency_updates` — no changes
-> Updated build.gradle.kts: Kotlin JVM plugin 2.3.21→2.2.0, grpcVersion 1.81.0→1.73.0, opentelemetry-api/sdk 1.62.0→1.51.0, slf4j-api 2.0.18→2.0.17, openfeature sdk 1.20.2→1.15.1, flagd provider 0.13.3→0.11.11 — all updated to their latest stable versions on Maven Central.
 
 ### `docker_compose_lint` — no changes
 > No docker-compose files found in the repository — no changes required.
+
+### `dockerfile_hardening` — no changes
+- ⚠️ Claude returned malformed JSON
+
+### `kotlin_explicit_api_lint` — 1 file(s) changed
+> Added `explicitApi()` as the first statement in the `kotlin { }` block of `build.gradle.kts`; ktlint was skipped (no tooling found); all public declarations in `main.kt` already carry explicit visibility modifiers so no Step-3 changes were needed.
+- `src/main/kotlin/frauddetection/main.kt`
 
 ## Token Usage
 
 | | Tokens |
 |---|---|
-| Input | 1,075,444 |
-| Output | 23,209 |
-| **Total** | **1,098,653** |
+| Input | 1,754,240 |
+| Output | 43,124 |
+| **Total** | **1,797,364** |

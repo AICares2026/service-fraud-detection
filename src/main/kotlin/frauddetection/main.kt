@@ -21,12 +21,12 @@ import dev.openfeature.sdk.ImmutableContext
 import dev.openfeature.sdk.Value
 import dev.openfeature.sdk.OpenFeatureAPI
 
-const val topic = "orders"
-const val groupID = "fraud-detection"
+public const val topic = "orders"
+public const val groupID = "fraud-detection"
 
 private val logger: Logger = LogManager.getLogger(groupID)
 
-fun main() {
+public fun main() {
     val options = FlagdOptions.builder()
     .withGlobalTelemetry(true)
     .build()
@@ -73,7 +73,7 @@ fun main() {
 * @param ff The name of the feature flag to retrieve.
 * @return the integer value of the feature flag, or 0 in case of errors.
 */
-fun getFeatureFlagValue(ff: String): Int {
+public fun getFeatureFlagValue(ff: String): Int {
     val client = OpenFeatureAPI.getInstance().client
     // TODO: Plumb the actual session ID from the frontend via baggage?
     val uuid = UUID.randomUUID()
