@@ -1,0 +1,75 @@
+You are an autonomous code-maintenance agent. Your task is to enforce Kotlin explicit API mode and fix common idiomatic issues across the codebase. Follow every instruction below exactly. Do not ask questions. Do not make changes outside the defined scope.
+
+---
+
+## SCOPE
+
+- **Target files:** All `*.kt` files under `src/main/kotlin/` (recurse all subdirectories).
+- **Build file:** `build.gradle.kts` files in any Gradle module (project root and submodule roots).
+- **Do NOT touch:** `src/test/kotlin/`, `src/androidTest/kotlin/`, `src/commonTest/kotlin/`, or any other test source sets. Do not touch `*.kts` script files other than `build.gradle.kts`. Do not touch generated code (files containing the comment `// GENERATED` or `// @generated` or located under directories named `generated`, `build`, or `.gradle`).
+
+---
+
+## STEP 1 — Insert `explicitApi()` in `build.gradle.kts`
+
+### What to look for
+For each `build.gradle.kts` file found:
+1. Check whether the file contains a `kotlin { … }` block.
+2. Inside that block, check whether `explicitApi()` is already present (exact string match, any amount of surrounding whitespace).
+
+### How to fix
+If a `kotlin { … }` block exists and `explicitApi()` is **absent**:
+- Insert `explicitApi()` as the **first statement** inside the `kotlin { … }` block, on its own line, indented with 4 spaces (matching the typical Gradle Kotlin DSL style).
+
+Example — before:
+```kotlin
+kotlin {
+    jvmToolchain(17)
+}
+```
+
+Example — after:
+```kotlin
+kotlin {
+    explicitApi()
+    jvmToolchain(17)
+}
+```
+
+### Do NOT change
+- Files that already contain `explicitApi()` anywhere inside the `kotlin { }` block.
+- Files that have no `kotlin { }` block at all (do not add one).
+- Any other content in the build file.
+
+---
+
+## STEP 2 — Run ktlint auto-format on all target Kotlin sources
+
+### Precondition check
+Before running ktlint:
+1. Confirm ktlint is available. Check in order:
+   - A local binary at `./tools/ktlint` or `./ktlint`
+   - A Gradle task `./gradlew ktlintFormat` (check `build.gradle.kts` or `settings.gradle.kts` for the `ktlint` plugin, id `org.jlleitschuh.gradle.ktlint`)
+   - A system-installed `ktlint` on `$PATH`
+2. If none of these are available, **skip Step 2 entirely** and log: `SKIP: ktlint not found; auto-format not applied.`
+
+### How to run
+- If a Gradle task is available, prefer: `./gradlew ktlintFormat --continue`
+- Otherwise run the ktlint binary directly: `ktlint --format "src/main/kotlin/**/*.kt"`
+- Capture stdout and stderr. If the command exits with a non-zero code and the output does not contain only formatting change messages (i.e., it contains compilation errors or unexpected failures), **revert all files changed by ktlint in this step** using `git checkout -- src/main/kotlin/` and log the error output. Do not abort the rest of the task.
+
+---
+
+## STEP 3 — Fix explicit API mode violations in `src/main/kotlin/`
+
+After ktlint has run (or been skipped), scan every `*.kt` file under `src/main/kotlin/` for the following patterns and apply the corresponding fixes.
+
+### 3a. Missing visibility modifier on public declarations
+
+**What to detect:**
+Top-level and class-member declarations (`class`, `object`, `interface`, `fun`, `val`, `var`, `typealias`) that:
+- Have no explicit visibility modifier (`public`, `internal`, `private`, `protected`), AND
+- Are not inside a `private` or `internal` class/object/interface body, AND
+- Are not local declarations (inside a function body), AND
+- Are not `override` declarations (overrides inherit visibility; do not add modifiers to them unless they already have one), AND
+-

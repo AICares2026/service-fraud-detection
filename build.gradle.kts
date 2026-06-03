@@ -13,7 +13,7 @@ plugins {
     id("java")
     id("idea")
     id("com.google.protobuf") version "0.10.0"
-    id("com.github.johnrengelman.shadow") version "8.1.1"
+    id("com.gradleup.shadow") version "9.4.2"
 }
 
 group = "io.opentelemetry"
@@ -48,7 +48,7 @@ dependencies {
     implementation("org.slf4j:slf4j-api:2.0.18")
     implementation("com.google.protobuf:protobuf-kotlin:${protobufVersion}")
     implementation("dev.openfeature:sdk:1.20.2")
-    implementation("dev.openfeature.contrib.providers:flagd:0.13.3")
+    implementation("dev.openfeature.contrib.providers:flagd:0.14.0")
 
     if (JavaVersion.current().isJava9Compatible) {
         // Workaround for @javax.annotation.Generated
