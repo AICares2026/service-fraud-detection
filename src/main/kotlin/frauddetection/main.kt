@@ -10,7 +10,6 @@ import org.apache.kafka.clients.consumer.KafkaConsumer
 import org.apache.kafka.common.serialization.ByteArrayDeserializer
 import org.apache.kafka.common.serialization.StringDeserializer
 import org.apache.logging.log4j.LogManager
-import org.apache.logging.log4j.Logger
 import oteldemo.Demo.*
 import java.time.Duration.ofMillis
 import java.util.*
@@ -24,7 +23,7 @@ import dev.openfeature.sdk.OpenFeatureAPI
 const val topic = "orders"
 const val groupID = "fraud-detection"
 
-private val logger: Logger = LogManager.getLogger(groupID)
+private val logger = LogManager.getLogger(groupID)
 
 fun main() {
     val options = FlagdOptions.builder()
