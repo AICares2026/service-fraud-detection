@@ -8,7 +8,7 @@ suspected of fraud.
 To build the protos and the service binary, run from the repo root:
 
 ```sh
-cp -r ../../pb/ src/main/proto/
+cp -r ./pb/ src/main/proto/
 ./gradlew shadowJar
 ```
 
@@ -17,5 +17,5 @@ cp -r ../../pb/ src/main/proto/
 To build using Docker run from the repo root:
 
 ```sh
-docker build -f ./src/fraud-detection/Dockerfile .
+docker build .
 ```
